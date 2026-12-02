@@ -35,7 +35,7 @@ body {
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.app { display: grid; grid-template-columns: 180px minmax(0, 1fr) 340px; gap: 16px; max-width: 1500px; margin: 0 auto; }
+.app { display: grid; grid-template-columns: 160px minmax(0, 1fr) 380px; gap: 16px; max-width: 1500px; margin: 0 auto; }
 header.top { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 header.top h1 { font: 700 22px/1.1 var(--font-display); letter-spacing: .04em; margin: 0; text-transform: uppercase; }
 header.top p { margin: 0; color: var(--muted); }
@@ -50,25 +50,29 @@ header.top p { margin: 0; color: var(--muted); }
 }
 .rail button:hover { background: var(--panel); }
 .rail button[aria-current="true"] { background: var(--panel-2); border-color: var(--line); color: var(--accent); }
-.rail .count { font: 500 11px var(--font-mono); color: var(--muted); }
+.rail .count { font: 500 12px var(--font-mono); color: var(--muted); }
 
 /* map */
 .stage { min-width: 0; }
 .mapbox { position: relative; width: 100%; max-width: 760px; margin: 0 auto; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #000; }
 .mapbox img { display: block; width: 100%; height: auto; }
 .pin {
-  position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px;
-  border-radius: 50%; border: 2px solid var(--cyan); background: rgba(13,17,20,.35);
+  position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px;
+  border-radius: 50%; border: 2px solid var(--cyan); background: rgba(13,17,20,.5);
   cursor: pointer; padding: 0; transition: transform .12s, background .12s;
+  display: grid; place-items: center; font: 700 12px/1 var(--font-display); color: var(--fg);
 }
+.pin::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; } /* ~44px tap target */
 .pin.has-photo { border-color: var(--ok); }
-.pin:hover { transform: scale(1.25); background: rgba(124,196,228,.35); }
-.pin[aria-pressed="true"] { border-color: var(--accent); background: rgba(242,169,59,.45); transform: scale(1.3); box-shadow: 0 0 0 4px rgba(242,169,59,.25); }
+.pin:hover, .pin.hot { transform: scale(1.25); background: rgba(124,196,228,.35); z-index: 3; }
+.pin[aria-pressed="true"] { border-color: var(--accent); background: rgba(242,169,59,.55); color: var(--on-accent); transform: scale(1.3); box-shadow: 0 0 0 4px rgba(242,169,59,.25); z-index: 3; }
 .tip {
-  position: absolute; pointer-events: none; transform: translate(-50%, -150%);
+  position: absolute; pointer-events: none; transform: translate(-50%, -165%); z-index: 1;
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px;
   padding: 2px 6px; font: 600 12px var(--font-display); white-space: nowrap;
 }
+.tip.lbl { padding: 0 4px; background: rgba(21,27,32,.85); }
+.tip.hover { z-index: 4; border-color: var(--cyan); }
 .legend { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 8px; color: var(--muted); font-size: 12px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid; vertical-align: -1px; margin-right: 6px; }
 
@@ -81,7 +85,7 @@ header.top p { margin: 0; color: var(--muted); }
 .detail .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
 .detail h2 { font: 700 20px/1.15 var(--font-display); margin: 0; text-transform: uppercase; letter-spacing: .03em; text-wrap: balance; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip { font: 500 11px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.chip { font: 500 12px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
 .chip.official { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
 .chip.flag { color: var(--bg); background: var(--fg); border-color: var(--fg); font-weight: 700; }
 .chip.grid { color: var(--cyan); border-color: color-mix(in srgb, var(--cyan) 50%, transparent); }
@@ -97,7 +101,7 @@ header.top p { margin: 0; color: var(--muted); }
 .list button span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list button:hover { background: var(--panel-2); }
 .list button[aria-pressed="true"] { background: var(--panel-2); color: var(--accent); }
-.list .g { font: 500 11px var(--font-mono); color: var(--muted); flex: none; }
+.list .g { font: 500 12px var(--font-mono); color: var(--muted); flex: none; }
 .list .dot { color: var(--ok); }
 .mapnote { color: var(--muted); font-size: 13px; margin: 0; }
 [hidden] { display: none !important; }
@@ -117,7 +121,7 @@ header.top p { margin: 0; color: var(--muted); }
 }
 .results button { background: transparent; border: 0; text-align: left; padding: 6px 8px; border-radius: 3px; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; }
 .results button:hover, .results button:focus-visible { background: var(--panel); }
-.results small { color: var(--muted); font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .04em; }
+.results small { color: var(--muted); font: 500 12px var(--font-mono); text-transform: uppercase; letter-spacing: .04em; }
 .results .none { margin: 0; padding: 6px 8px; color: var(--muted); }
 .toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; user-select: none; }
 .toggle input { accent-color: var(--ok); }
@@ -129,7 +133,27 @@ header.top p { margin: 0; color: var(--muted); }
 .btn.ghost:hover { border-color: var(--muted); }
 
 .pin.dim { opacity: .25; }
-.tip.sel { border-color: var(--accent); color: var(--accent); z-index: 2; }
+.tip.sel { border-color: var(--accent); color: var(--accent); z-index: 5; }
+.legend b { font: 700 12px var(--font-display); color: var(--fg); margin-right: 4px; }
+.hint { text-align: center; color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; color: var(--fg); }
+@media (hover: none) { .hint { display: none; } }
+
+/* prev / next under the detail */
+.stepper { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 8px 14px; }
+.stepper .pos { flex: 1; text-align: center; color: var(--muted); font: 500 12px var(--font-mono); }
+.stepper button {
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; min-height: 40px; cursor: pointer;
+  font: 600 13px var(--font-display); text-transform: uppercase; letter-spacing: .04em;
+}
+.stepper button:hover { border-color: var(--muted); }
+
+/* no photo: zoomed crop of the callout map */
+.crop { position: relative; width: 100%; height: 100%; background-repeat: no-repeat; background-color: #000; }
+.crop .mark { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid var(--accent); border-radius: 50%; box-shadow: 0 0 0 4px rgba(242,169,59,.3); }
+.crop .cap { position: absolute; left: 8px; bottom: 8px; background: rgba(13,17,20,.85); border: 1px solid var(--line); border-radius: 3px; padding: 1px 8px; font-size: 12px; color: var(--fg); }
+.lb-desc { margin: 0; color: var(--muted); max-width: 90ch; }
+.lb-desc a { color: var(--accent); }
 .zoom { all: unset; display: block; width: 100%; height: 100%; cursor: zoom-in; }
 .zoom:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
@@ -151,10 +175,27 @@ header.top p { margin: 0; color: var(--muted); }
   .rail { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
 }
 @media (max-width: 760px) {
-  .app { grid-template-columns: minmax(0, 1fr); }
-  .rail button { padding: 6px 8px; font-size: 12px; }
+  .app { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  header.top p { display: none; }
+  .rail { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; }
+  .rail button { flex: none; padding: 8px 10px; font-size: 13px; }
   .tools { margin-left: 0; width: 100%; }
-  .search, .search input { width: 100%; }
+  .search { flex: 1 1 100%; }
+  .search input { width: 100%; padding: 10px 12px; font-size: 16px; } /* 16px stops iOS zoom on focus */
+  .toggle { min-height: 36px; }
+  /* detail becomes a compact card that stays on screen while you tap pins or the list */
+  .side { display: contents; }
+  .detail {
+    position: sticky; top: 8px; bottom: max(8px, env(safe-area-inset-bottom, 0px)); z-index: 10;
+    display: grid; grid-template-columns: 136px minmax(0, 1fr); box-shadow: 0 6px 24px rgba(0,0,0,.6);
+  }
+  .detail .photo { align-self: start; }
+  .detail .body { padding: 8px 10px; gap: 4px; }
+  .detail h2 { font-size: 16px; }
+  #d-note { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #d-desc, .crop .cap { display: none; }
+  .stepper { grid-column: 1 / -1; padding: 6px 10px; }
+  .list button { min-height: 40px; align-items: center; }
 }
 @media (prefers-reduced-motion: reduce) { .pin { transition: none; } }
 </style>
@@ -167,6 +208,7 @@ header.top p { margin: 0; color: var(--muted); }
         <input id="q" type="search" placeholder="Find a callout on any map" autocomplete="off" aria-label="Find a callout on any map">
         <div class="results" id="results" hidden></div>
       </div>
+      <label class="toggle"><input id="labels" type="checkbox"> Show names</label>
       <label class="toggle"><input id="onlyPhotos" type="checkbox"> Photos only</label>
     </div>
   </header>
@@ -179,16 +221,23 @@ header.top p { margin: 0; color: var(--muted); }
       <span><i style="border-color:var(--ok)"></i>Has in-game photo</span>
       <span><i style="border-color:var(--cyan)"></i>No photo yet</span>
       <span><i style="border-color:var(--accent)"></i>Selected</span>
+      <span><b>A B C</b> Flag</span>
     </div>
+    <p class="hint"><kbd>←</kbd> <kbd>→</kbd> step through callouts · <kbd>/</kbd> search · <kbd>Esc</kbd> close photo</p>
   </main>
   <aside class="side">
-    <section class="detail" aria-live="polite">
+    <section class="detail">
       <div class="photo" id="photo"></div>
-      <div class="body">
+      <div class="body" aria-live="polite">
         <h2 id="d-name"></h2>
         <div class="chips" id="d-chips"></div>
         <p id="d-note"></p>
         <p class="desc" id="d-desc"></p>
+      </div>
+      <div class="stepper">
+        <button type="button" id="prev" aria-label="Previous callout">‹ Prev</button>
+        <span class="pos" id="d-pos"></span>
+        <button type="button" id="next" aria-label="Next callout">Next ›</button>
       </div>
     </section>
     <p class="mapnote" id="mapnote"></p>
@@ -207,6 +256,7 @@ header.top p { margin: 0; color: var(--muted); }
       </div>
     </div>
     <img id="lb-img" alt="">
+    <p class="lb-desc" id="lb-desc"></p>
   </div>
 </div>
 
@@ -552,15 +602,25 @@ const MAPS = [
 ];
 
 const $ = id => document.getElementById(id);
-let map = null, sel = null, tip = null;
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+let map = null, sel = -1, tip = null;
 
 function photoOf(m, name) { return (m.photos || {})[name]; }
+// Photos are saved copies; link back to the official tac map, GamesAtlas or the Mobalytics guide.
+function sourceOf(ph) {
+  const official = ph[0].startsWith("official/");
+  return {
+    url: ph[3] || (official ? `${OFF}${map.id}/${ph[0].slice(9)}` : GA + ph[0]),
+    name: ph[3] ? "Mobalytics guide" : official ? "Call of Duty tac map" : "GamesAtlas"
+  };
+}
 
 function renderRail() {
   $("rail").innerHTML = "";
   for (const m of MAPS) {
     const b = document.createElement("button");
     const n = Object.keys(m.photos || {}).length;
+    b.type = "button";
     b.innerHTML = `<span>${m.name}</span><span class="count">${n}/${m.spots.length}</span>`;
     b.title = `${n} of ${m.spots.length} callouts have a photo`;
     b.onclick = () => { location.hash = m.id; };
@@ -571,6 +631,7 @@ function renderRail() {
 
 function showMap(id) {
   map = MAPS.find(m => m.id === id) || MAPS[0];
+  sel = -1;
   if (map.extra && !map.extraAdded) { // spawn views: list entries with a photo but no pin
     map.extraAdded = true;
     for (const [label, file, desc, conf, src] of map.extra) {
@@ -578,67 +639,115 @@ function showMap(id) {
       map.photos[label] = [file, desc, conf, src];
     }
   }
-  for (const b of $("rail").children) b.setAttribute("aria-current", b.dataset.id === map.id);
+  for (const b of $("rail").children) {
+    const cur = b.dataset.id === map.id;
+    b.setAttribute("aria-current", cur);
+    if (cur) $("rail").scrollLeft = b.offsetLeft - $("rail").offsetLeft - 24; // mobile rail scrolls sideways; never moves the page
+  }
   const img = $("mapimg");
   img.src = map.img; img.alt = `${map.name} callout map`;
   $("mapnote").textContent = map.note;
   const box = $("mapbox");
   box.querySelectorAll(".pin,.tip").forEach(e => e.remove());
+  tip = null;
   $("list").innerHTML = "";
   map.spots.forEach((s, i) => {
-    const [name, x, y] = s;
+    const [name, x, y, grid, , flag] = s;
     const hasPhoto = !!photoOf(map, name);
     if (x != null) { // spawn views have no pin, only a list entry
       const p = document.createElement("button");
+      p.type = "button";
       p.className = "pin" + (hasPhoto ? " has-photo" : "");
+      if (flag) p.textContent = flag;
       p.dataset.i = i;
       p.style.left = (x / map.w * 100) + "%";
       p.style.top = (y / map.h * 100) + "%";
-      p.setAttribute("aria-label", name);
+      p.setAttribute("aria-label", flag ? `${name}, ${flag} flag` : name);
       p.onclick = () => select(i);
-      p.onmouseenter = () => { if (+p.dataset.i !== sel) showTip(p, name); };
+      p.onmouseenter = () => hoverTip(i);
       p.onmouseleave = hideTip;
       box.appendChild(p);
     }
     const li = document.createElement("button");
-    li.innerHTML = `<span>${hasPhoto ? '<span class="dot">●</span> ' : ""}${name}</span><span class="g">${s[3]}</span>`;
+    li.type = "button";
+    li.innerHTML = `<span>${hasPhoto ? '<span class="dot" aria-hidden="true">●</span> ' : ""}${name}</span><span class="g">${grid}</span>`;
     li.onclick = () => select(i);
+    li.onmouseenter = li.onfocus = () => hoverTip(i); // show where it is before committing
+    li.onmouseleave = li.onblur = hideTip;
     $("list").appendChild(li);
   });
   applyFilter();
-  select(Math.max(0, map.spots.findIndex(s => photoOf(map, s[0]))));
+}
+function defaultSpot() { return Math.max(0, map.spots.findIndex(s => photoOf(map, s[0]))); }
+
+// --- map labels: selected name always, all names when "Show names" is on ---
+function pinEl(i) { return $("mapbox").querySelector(`.pin[data-i="${i}"]`); }
+function makeTip(pin, text, cls) {
+  const t = document.createElement("div");
+  t.className = "tip " + cls; t.textContent = text;
+  t.style.left = pin.style.left; t.style.top = pin.style.top;
+  $("mapbox").appendChild(t);
+  return t;
+}
+function hoverTip(i) {
+  hideTip();
+  const p = pinEl(i);
+  if (p && i !== sel) { tip = makeTip(p, map.spots[i][0], "hover"); p.classList.add("hot"); }
+}
+function hideTip() {
+  if (tip) { tip.remove(); tip = null; }
+  $("mapbox").querySelectorAll(".pin.hot").forEach(p => p.classList.remove("hot"));
+}
+function drawLabels() {
+  $("mapbox").querySelectorAll(".tip").forEach(e => e.remove());
+  tip = null;
+  const all = $("labels").checked;
+  $("mapbox").querySelectorAll(".pin").forEach(p => {
+    const i = +p.dataset.i;
+    if (i === sel) makeTip(p, map.spots[i][0], "sel");
+    else if (all && !p.classList.contains("dim")) makeTip(p, map.spots[i][0], "lbl");
+  });
 }
 
 function applyFilter() {
   const only = $("onlyPhotos").checked;
   $("mapbox").querySelectorAll(".pin").forEach(p => p.classList.toggle("dim", only && !p.classList.contains("has-photo")));
   [...$("list").children].forEach((b, j) => { b.hidden = only && !photoOf(map, map.spots[j][0]); });
+  drawLabels();
+  updatePos();
 }
 
-function showTip(pin, text) {
-  hideTip();
-  tip = document.createElement("div");
-  tip.className = "tip"; tip.textContent = text;
-  tip.style.left = pin.style.left; tip.style.top = pin.style.top;
-  $("mapbox").appendChild(tip);
+// --- step through the callouts the list currently shows ---
+function visible() { return map.spots.map((s, j) => j).filter(j => !$("list").children[j].hidden); }
+function step(d) {
+  const v = visible();
+  if (!v.length) return;
+  const k = v.indexOf(sel);
+  select(v[k < 0 ? 0 : (k + d + v.length) % v.length]);
 }
-function hideTip() { if (tip) { tip.remove(); tip = null; } }
+function updatePos() {
+  const v = visible(), k = v.indexOf(sel);
+  $("d-pos").textContent = `${k < 0 ? "–" : k + 1} / ${v.length}`;
+}
+
+// No photo yet: show a zoomed crop of the callout map around the spot instead.
+function cropHTML(x, y, name) {
+  const Z = 2.5, fx = x / map.w, fy = y / map.h, bh = Z * map.h / map.w, ch = 9 / 16; // sizes in frame widths
+  const px = Math.min(1, Math.max(0, (fx * Z - .5) / (Z - 1)));
+  const py = Math.min(1, Math.max(0, (fy * bh - ch / 2) / (bh - ch)));
+  const mx = (fx * Z - px * (Z - 1)) * 100, my = (fy * bh - py * (bh - ch)) / ch * 100;
+  return `<div class="crop" role="img" aria-label="Map view around ${name}" style="background-image:url('${map.img}');background-size:${Z * 100}% auto;background-position:${px * 100}% ${py * 100}%">` +
+    `<span class="mark" style="left:${mx}%;top:${my}%"></span><span class="cap">No in-game photo yet · map view</span></div>`;
+}
 
 function select(i) {
   sel = i;
-  const [name, , , grid, note, flag] = map.spots[i];
-  const pins = $("mapbox").querySelectorAll(".pin");
-  pins.forEach(p => p.setAttribute("aria-pressed", +p.dataset.i === i));
-  hideTip();
-  $("mapbox").querySelectorAll(".tip.sel").forEach(e => e.remove());
-  const sp = $("mapbox").querySelector(`.pin[data-i="${i}"]`);
-  if (sp) { // keep the selected callout's name visible on the map
-    const t = document.createElement("div");
-    t.className = "tip sel"; t.textContent = name;
-    t.style.left = sp.style.left; t.style.top = sp.style.top;
-    $("mapbox").appendChild(t);
-  }
+  const [name, x, y, grid, note, flag] = map.spots[i];
+  $("mapbox").querySelectorAll(".pin").forEach(p => p.setAttribute("aria-pressed", +p.dataset.i === i));
   [...$("list").children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+  drawLabels();
+  updatePos();
+  history.replaceState(null, "", `#${map.id}/${slug(name)}`); // shareable link to this callout
   const ph = photoOf(map, name);
   const official = (map.official || []).includes(name);
   $("d-name").textContent = name;
@@ -649,111 +758,126 @@ function select(i) {
     (ph && ph[2] ? `<span class="chip">Photo match: ${ph[2]}</span>` : "");
   $("d-note").textContent = note;
   if (ph) {
-    // Photos are saved copies; link back to the official tac map or GamesAtlas.
-    const official = ph[0].startsWith("official/");
-    const srcUrl = ph[3] || (official ? `${OFF}${map.id}/${ph[0].slice(9)}` : GA + ph[0]);
-    const srcName = ph[3] ? "Mobalytics guide" : official ? "Call of Duty tac map" : "GamesAtlas";
-    $("photo").innerHTML = `<button class="zoom" type="button" aria-label="Enlarge photo of ${name}"><img src="photos/${ph[0]}" alt="${name} in-game"></button>`;
+    const src = sourceOf(ph);
+    $("photo").innerHTML = `<button class="zoom" type="button" aria-label="Enlarge photo of ${name}"><img src="photos/${ph[0]}" alt="${name} in-game" decoding="async"></button>`;
     $("photo").querySelector(".zoom").onclick = () => openLightbox(i);
     $("photo").querySelector("img").onerror = () => {
-      $("photo").innerHTML = `<div class="empty">Photo did not load. <a href="${srcUrl}" target="_blank" rel="noopener">Open it on ${srcName}</a></div>`;
+      $("photo").innerHTML = `<div class="empty">Photo did not load. <a href="${src.url}" target="_blank" rel="noopener">Open it on ${src.name}</a></div>`;
     };
-    $("d-desc").innerHTML = `${ph[1]} <a href="${srcUrl}" target="_blank" rel="noopener">Source: ${srcName}</a>`;
+    $("d-desc").innerHTML = `${ph[1]} <a href="${src.url}" target="_blank" rel="noopener">Source: ${src.name}</a>`;
   } else {
-    $("photo").innerHTML = `<div class="empty">No in-game photo found yet for ${name}.</div>`;
+    $("photo").innerHTML = x != null ? cropHTML(x, y, name) : `<div class="empty">No in-game photo found yet for ${name}.</div>`;
     $("d-desc").textContent = official ? "" : "Community callout name. Not on the official tac map.";
   }
 }
 
-// --- jump to a callout on any map (search) ---
-let pending = null;
-function selectByName(name) { const i = map.spots.findIndex(s => s[0] === name); if (i >= 0) select(i); }
-function goTo(id, name) {
-  if (map && map.id === id) selectByName(name);
-  else { pending = name; location.hash = id; }
-}
-
-// --- search ---
+// --- search across all maps ---
+function goTo(id, name) { location.hash = `${id}/${slug(name)}`; }
 function searchHits(q) {
   const hits = [];
-  for (const m of MAPS) for (const s of m.spots) if (s[1] != null && s[0].toLowerCase().includes(q)) hits.push([m, s[0]]);
+  for (const m of MAPS) for (const s of m.spots) if (s[1] != null && s[0].toLowerCase().includes(q)) hits.push([m, s]);
   return hits;
 }
+function closeResults() { $("results").hidden = true; }
 $("q").addEventListener("input", () => {
   const q = $("q").value.trim().toLowerCase(), r = $("results");
   r.innerHTML = "";
-  if (!q) { r.hidden = true; return; }
+  if (!q) { closeResults(); return; }
   const hits = searchHits(q);
-  for (const [m, name] of hits.slice(0, 15)) {
+  for (const [m, s] of hits.slice(0, 15)) {
     const b = document.createElement("button");
     b.type = "button";
-    b.innerHTML = `<span></span><small>${m.name}</small>`;
-    b.firstChild.textContent = name;
-    b.onclick = () => { $("q").value = ""; r.hidden = true; goTo(m.id, name); };
+    b.innerHTML = `<span></span><small>${m.name} · ${s[3]}</small>`;
+    b.firstChild.textContent = s[0];
+    b.onclick = () => { $("q").value = ""; closeResults(); goTo(m.id, s[0]); };
     r.appendChild(b);
   }
   if (!hits.length) { const p = document.createElement("p"); p.className = "none"; p.textContent = "No callout with that name."; r.appendChild(p); }
   r.hidden = false;
 });
 $("q").addEventListener("keydown", e => {
-  if (e.key === "Enter") { const first = $("results").querySelector("button"); if (first) first.click(); }
-  if (e.key === "Escape") { $("q").value = ""; $("results").hidden = true; }
+  const first = $("results").querySelector("button");
+  if (e.key === "Enter" && first) first.click();
+  if (e.key === "ArrowDown" && first && !$("results").hidden) { first.focus(); e.preventDefault(); }
+  if (e.key === "Escape") { $("q").value = ""; closeResults(); $("q").blur(); }
 });
-document.addEventListener("click", e => { if (!e.target.closest(".search")) $("results").hidden = true; });
+$("results").addEventListener("keydown", e => {
+  const bs = [...$("results").querySelectorAll("button")], k = bs.indexOf(document.activeElement);
+  if (e.key === "ArrowDown") { (bs[k + 1] || bs[0]).focus(); e.preventDefault(); }
+  if (e.key === "ArrowUp") { (k > 0 ? bs[k - 1] : $("q")).focus(); e.preventDefault(); }
+  if (e.key === "Escape") { closeResults(); $("q").focus(); }
+});
+document.addEventListener("click", e => { if (!e.target.closest(".search")) closeResults(); });
 
-// --- photos-only filter (remembered per viewer) ---
-try { $("onlyPhotos").checked = localStorage.getItem("onlyPhotos") === "1"; } catch (_) {}
-$("onlyPhotos").addEventListener("change", () => {
-  try { localStorage.setItem("onlyPhotos", $("onlyPhotos").checked ? "1" : "0"); } catch (_) {}
-  applyFilter();
-});
+// --- view toggles (remembered per viewer) ---
+for (const id of ["onlyPhotos", "labels"]) {
+  try { $(id).checked = localStorage.getItem(id) === "1"; } catch (_) {}
+  $(id).addEventListener("change", () => {
+    try { localStorage.setItem(id, $(id).checked ? "1" : "0"); } catch (_) {}
+    applyFilter();
+  });
+}
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
 
 // --- photo viewer ---
 let lbList = [], lbPos = 0, lastFocus = null;
-function openOverlay(id, focusId) { lastFocus = document.activeElement; $(id).hidden = false; $(focusId).focus(); }
 function closeOverlays() {
   $("lightbox").hidden = true;
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
 function openLightbox(i) {
-  lbList = map.spots.map((s, j) => j).filter(j => photoOf(map, map.spots[j][0]));
+  lbList = visible().filter(j => photoOf(map, map.spots[j][0]));
   lbPos = Math.max(0, lbList.indexOf(i));
   renderLightbox();
-  openOverlay("lightbox", "lb-close");
+  lastFocus = document.activeElement;
+  $("lightbox").hidden = false;
+  $("lb-close").focus();
 }
 function renderLightbox() {
-  const j = lbList[lbPos], s = map.spots[j], ph = photoOf(map, s[0]);
+  const j = lbList[lbPos], s = map.spots[j], ph = photoOf(map, s[0]), src = sourceOf(ph);
   $("lb-img").src = "photos/" + ph[0];
   $("lb-img").alt = s[0] + " in-game";
   $("lb-title").textContent = s[0];
   $("lb-sub").textContent = `${map.name} · ${s[3]} · ${lbPos + 1} of ${lbList.length}`;
+  $("lb-desc").innerHTML = `${ph[1]} <a href="${src.url}" target="_blank" rel="noopener">Source: ${src.name}</a>`;
   select(j);
 }
 function lbStep(d) { lbPos = (lbPos + d + lbList.length) % lbList.length; renderLightbox(); }
 $("lb-prev").onclick = () => lbStep(-1);
 $("lb-next").onclick = () => lbStep(1);
 $("lb-close").onclick = closeOverlays;
-
 $("lightbox").addEventListener("click", e => { if (e.target === $("lightbox")) closeOverlays(); });
+let touchX = null; // swipe left/right between photos on touch screens
+$("lightbox").addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+$("lightbox").addEventListener("touchend", e => {
+  if (touchX == null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  if (Math.abs(dx) > 50) lbStep(dx < 0 ? 1 : -1);
+});
 
 document.addEventListener("keydown", e => {
-  const lbOpen = !$("lightbox").hidden;
-  if (lbOpen) {
+  if (!$("lightbox").hidden) {
     if (e.key === "Escape") closeOverlays();
     if (e.key === "ArrowRight") lbStep(1);
     if (e.key === "ArrowLeft") lbStep(-1);
     return;
   }
-  if (!map || e.target.closest("input")) return;
-  if (e.key === "ArrowDown" || e.key === "ArrowRight") { select((sel + 1) % map.spots.length); e.preventDefault(); }
-  if (e.key === "ArrowUp" || e.key === "ArrowLeft") { select((sel - 1 + map.spots.length) % map.spots.length); e.preventDefault(); }
+  if (!map || e.target.closest("input, .search")) return;
+  if (e.key === "/") { $("q").focus(); e.preventDefault(); }
+  if (e.key === "ArrowDown" || e.key === "ArrowRight") { step(1); e.preventDefault(); }
+  if (e.key === "ArrowUp" || e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
 });
 
+// URL: #<map>/<callout-slug>. Switching maps adds a history entry; picking a callout replaces it.
+function route() {
+  const [id, cs] = decodeURIComponent(location.hash.slice(1)).split("/");
+  if (!map || map.id !== id) showMap(id);
+  const i = cs ? map.spots.findIndex(s => slug(s[0]) === cs) : -1;
+  select(i >= 0 ? i : defaultSpot());
+}
 renderRail();
-const route = () => {
-  showMap(location.hash.slice(1));
-  if (pending) { selectByName(pending); pending = null; }
-};
 window.addEventListener("hashchange", route);
 route();
 </script>
