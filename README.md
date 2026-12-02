@@ -7,7 +7,9 @@ where it is plus an in-game photo of the spot.
 - 142 community callouts, 102 with an in-game photo (as of 2026-12-02).
 - Search any callout across all maps, filter to callouts with photos, open photos full screen.
 
-## Run it
+**Live site:** https://emad4770.github.io/mw4-callout-atlas/
+
+## Run it locally
 
 Open `mw4_callouts/index.html` through a local web server (the page loads its images by relative path):
 
