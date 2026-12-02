@@ -1,0 +1,758 @@
+<meta charset="utf-8">
+<title>MW4 Callout Atlas</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: map rail | tac map with clickable pins | callout list + detail panel. Single dark "tac screen" look by choice. */
+:root {
+  --bg: #0d1114;
+  --panel: #151b20;
+  --panel-2: #1c242b;
+  --line: #2a353e;
+  --fg: #e3e9ed;
+  --muted: #8b9aa5;
+  --accent: #f2a93b;      /* the orange player-marker colour from the minimaps */
+  --cyan: #7cc4e4;        /* the blue playable-area tint */
+  --ok: #6fcf97;
+  --on-accent: #1a1206;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 14px/1.5 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { display: grid; grid-template-columns: 180px minmax(0, 1fr) 340px; gap: 16px; max-width: 1500px; margin: 0 auto; }
+header.top { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+header.top h1 { font: 700 22px/1.1 var(--font-display); letter-spacing: .04em; margin: 0; text-transform: uppercase; }
+header.top p { margin: 0; color: var(--muted); }
+
+/* map rail */
+.rail { display: flex; flex-direction: column; gap: 4px; }
+.rail button {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  background: transparent; border: 1px solid transparent; border-radius: 4px;
+  padding: 8px 10px; text-align: left; cursor: pointer;
+  font: 600 14px var(--font-display); letter-spacing: .03em; text-transform: uppercase;
+}
+.rail button:hover { background: var(--panel); }
+.rail button[aria-current="true"] { background: var(--panel-2); border-color: var(--line); color: var(--accent); }
+.rail .count { font: 500 11px var(--font-mono); color: var(--muted); }
+
+/* map */
+.stage { min-width: 0; }
+.mapbox { position: relative; width: 100%; max-width: 760px; margin: 0 auto; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #000; }
+.mapbox img { display: block; width: 100%; height: auto; }
+.pin {
+  position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+  border-radius: 50%; border: 2px solid var(--cyan); background: rgba(13,17,20,.35);
+  cursor: pointer; padding: 0; transition: transform .12s, background .12s;
+}
+.pin.has-photo { border-color: var(--ok); }
+.pin:hover { transform: scale(1.25); background: rgba(124,196,228,.35); }
+.pin[aria-pressed="true"] { border-color: var(--accent); background: rgba(242,169,59,.45); transform: scale(1.3); box-shadow: 0 0 0 4px rgba(242,169,59,.25); }
+.tip {
+  position: absolute; pointer-events: none; transform: translate(-50%, -150%);
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px;
+  padding: 2px 6px; font: 600 12px var(--font-display); white-space: nowrap;
+}
+.legend { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 8px; color: var(--muted); font-size: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid; vertical-align: -1px; margin-right: 6px; }
+
+/* side */
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.detail { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.photo { aspect-ratio: 16 / 9; max-width: 100%; background: var(--panel-2); display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; padding: 0; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo .empty { padding: 16px; }
+.detail .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+.detail h2 { font: 700 20px/1.15 var(--font-display); margin: 0; text-transform: uppercase; letter-spacing: .03em; text-wrap: balance; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font: 500 11px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.chip.official { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+.chip.flag { color: var(--bg); background: var(--fg); border-color: var(--fg); font-weight: 700; }
+.chip.grid { color: var(--cyan); border-color: color-mix(in srgb, var(--cyan) 50%, transparent); }
+.detail p { margin: 0; }
+.detail .desc { color: var(--muted); }
+.detail a { color: var(--accent); }
+
+.list { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.list button {
+  background: transparent; border: 0; border-radius: 3px; padding: 6px 8px; text-align: left; cursor: pointer;
+  display: flex; justify-content: space-between; gap: 6px; align-items: baseline; min-width: 0;
+}
+.list button span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list button:hover { background: var(--panel-2); }
+.list button[aria-pressed="true"] { background: var(--panel-2); color: var(--accent); }
+.list .g { font: 500 11px var(--font-mono); color: var(--muted); flex: none; }
+.list .dot { color: var(--ok); }
+.mapnote { color: var(--muted); font-size: 13px; margin: 0; }
+[hidden] { display: none !important; }
+
+/* header tools: search, filter */
+.tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+.search { position: relative; }
+.search input {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 4px; color: var(--fg);
+  padding: 7px 10px; width: 240px; max-width: 100%; font: inherit;
+}
+.search input::placeholder { color: var(--muted); }
+.results {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; min-width: 100%; width: max-content; max-width: 320px;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 4px;
+  display: flex; flex-direction: column; max-height: 340px; overflow: auto;
+}
+.results button { background: transparent; border: 0; text-align: left; padding: 6px 8px; border-radius: 3px; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; }
+.results button:hover, .results button:focus-visible { background: var(--panel); }
+.results small { color: var(--muted); font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .04em; }
+.results .none { margin: 0; padding: 6px 8px; color: var(--muted); }
+.toggle { display: flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; user-select: none; }
+.toggle input { accent-color: var(--ok); }
+.btn {
+  background: var(--accent); color: var(--on-accent); border: 0; border-radius: 4px; padding: 7px 14px; cursor: pointer;
+  font: 700 13px var(--font-display); letter-spacing: .06em; text-transform: uppercase;
+}
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+.btn.ghost:hover { border-color: var(--muted); }
+
+.pin.dim { opacity: .25; }
+.tip.sel { border-color: var(--accent); color: var(--accent); z-index: 2; }
+.zoom { all: unset; display: block; width: 100%; height: 100%; cursor: zoom-in; }
+.zoom:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* overlay: photo viewer */
+.overlay {
+  position: fixed; inset: 0; z-index: 50; background: rgba(5, 7, 9, .9);
+  display: grid; place-items: center; overflow: auto;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.sheet { width: min(1100px, 100%); display: flex; flex-direction: column; gap: 12px; }
+.sheet img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 4px; background: #000; display: block; }
+.sheet-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sheet-bar h3 { margin: 0; font: 700 20px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: .03em; }
+.sheet-bar .sub { color: var(--muted); font: 500 12px var(--font-mono); text-transform: uppercase; letter-spacing: .04em; }
+.sheet-bar .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 1100px) {
+  .app { grid-template-columns: minmax(0, 1fr) 320px; }
+  .rail { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
+}
+@media (max-width: 760px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .rail button { padding: 6px 8px; font-size: 12px; }
+  .tools { margin-left: 0; width: 100%; }
+  .search, .search input { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .pin { transition: none; } }
+</style>
+<div class="app">
+  <header class="top">
+    <h1>MW4 Callout Atlas</h1>
+    <p>Core 6v6 maps. Click a pin or a name to see the spot.</p>
+    <div class="tools">
+      <div class="search">
+        <input id="q" type="search" placeholder="Find a callout on any map" autocomplete="off" aria-label="Find a callout on any map">
+        <div class="results" id="results" hidden></div>
+      </div>
+      <label class="toggle"><input id="onlyPhotos" type="checkbox"> Photos only</label>
+    </div>
+  </header>
+  <nav class="rail" id="rail" aria-label="Maps"></nav>
+  <main class="stage">
+    <div class="mapbox" id="mapbox">
+      <img id="mapimg" alt="">
+    </div>
+    <div class="legend">
+      <span><i style="border-color:var(--ok)"></i>Has in-game photo</span>
+      <span><i style="border-color:var(--cyan)"></i>No photo yet</span>
+      <span><i style="border-color:var(--accent)"></i>Selected</span>
+    </div>
+  </main>
+  <aside class="side">
+    <section class="detail" aria-live="polite">
+      <div class="photo" id="photo"></div>
+      <div class="body">
+        <h2 id="d-name"></h2>
+        <div class="chips" id="d-chips"></div>
+        <p id="d-note"></p>
+        <p class="desc" id="d-desc"></p>
+      </div>
+    </section>
+    <p class="mapnote" id="mapnote"></p>
+    <nav class="list" id="list" aria-label="Callouts"></nav>
+  </aside>
+</div>
+
+<div class="overlay" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+  <div class="sheet">
+    <div class="sheet-bar">
+      <div><h3 id="lb-title"></h3><span class="sub" id="lb-sub"></span></div>
+      <div class="acts">
+        <button class="btn ghost" id="lb-prev" type="button">Previous</button>
+        <button class="btn ghost" id="lb-next" type="button">Next</button>
+        <button class="btn" id="lb-close" type="button">Close</button>
+      </div>
+    </div>
+    <img id="lb-img" alt="">
+  </div>
+</div>
+
+<script>
+// Pin x/y are pixels on the source minimap image (w x h). Leader-line callouts sit at the line's end.
+// [name, x, y, grid, note, flag]
+const GA = "https://www.gamesatlas.com/igallery/call-of-duty-modern-warfare-4-27/";
+const OFF = "https://www.callofduty.com/content/dam/atvi/callofduty/cod-touchui/guides/games/mw4/tac-map/";
+// Gameplay screenshots from Mobalytics guides; the in-game HUD shows the player's location name.
+const MOBA = id => `https://mobalytics.gg/gamebase/guides/mw4-${id}-map-guide`;
+const MAPS = [
+  { id: "coal", name: "Coal", img: "images/01_coal.webp", w: 579, h: 589,
+    note: "Soviet coal plant. Tall north–south map; conveyor bridges run out west and east at row 6.",
+    official: ["Stockpiles","Trucks","Conveyor","Foreman's Office","Garage","Smokestack"],
+    photos: {
+      "Stockpiles": ["mw4-coal-stockpiles-1080.jpg", "Indoors under a concrete plant building. Big slope of black coal, red 'no entry' sign on a pillar, conveyor beams overhead, bright doorway on the left."],
+      "Trucks": ["mw4-coal-trucks-1080.jpg", "Muddy road with tire ruts. Two olive military trucks, grey corrugated shed on the left, dark wooden trestle legs on the right, snowy mountains."],
+      "Conveyor": ["mw4-coal-conveyor-1080.jpg", "Long dark wooden gallery (covered conveyor). Rail track along the floor, windows on the left wall, crates at the far end."],
+      "Foreman's Office": ["mw4-coal-foremans-office-1080.jpg", "Small white-washed brick house with a rusty red metal gable roof. Door with concrete steps. Muddy tracks around it."],
+      "Garage": ["mw4-coal-garage-1080.jpg", "Industrial hall seen from a stair railing. Flatbed trailer with a coal bin, rusty containers, a bin under a white tarp."],
+      "Smokestack": ["mw4-coal-smokestack-1080.jpg", "Huge fallen brick smokestack on a coal heap, yellow excavator behind, river flood plain and snowy mountains."],
+      "Under Structure": ["official/MW4_Coal_HP_04.webp", "Dirt path under a raised wooden structure on posts. Blue corrugated wall on the right, coal slope on the left. (Official Hardpoint 4.)", "medium"],
+      "Sorting": ["official/MW4_Coal_HP_05.webp", "Tall processing hall with a ball-mill machine, steel cross-bracing, a green steel door and coal on the floor. (Official Hardpoint 5.)", "medium"],
+      "Blue Conveyor": ["official/MW4_Coal_Dom_A.webp", "A flag inside a blue-grey corrugated metal shed under a conveyor roof, with a chain-link gate and open doorways. (Official Domination A.)", "medium"],
+      "Monument": ["official/MW4_Coal_Spawn_1.webp", "White multi-storey building with a red Cyrillic sign and a miner statue monument in front. (Official north-east spawn view.)"]
+    },
+    spots: [
+      ["Kitchen",285,125,"E2","North end, top-left building"],
+      ["Monument",392,150,"F2–G3","North-east, by the orange spawn marker"],
+      ["Trench",240,168,"D3","North-west, below Kitchen"],
+      ["Smokestack",305,190,"E3","Diagonal, through the north-center"],
+      ["Barrels",230,215,"D3","West side, south of Trench"],
+      ["Service Road",322,258,"E3–F4","Road running north from center"],
+      ["Garage",410,243,"G3–G4","East side; C flag at its west edge","C"],
+      ["Graffiti",213,294,"D4","West of center"],
+      ["Overpass",392,306,"F4–G4","East of center"],
+      ["Stockpiles",222,329,"D4–D5","South-west of center"],
+      ["Conveyor",330,353,"E5–F5","Just south of center","B"],
+      ["Under Structure",428,355,"G5","East, under the overpass"],
+      ["Trucks",340,385,"F5","South of Conveyor"],
+      ["Sorting",240,431,"D6–E6","South-west, at the west conveyor bridge"],
+      ["Blue Conveyor",340,460,"F6","South-center","A"],
+      ["Foreman's Office",258,497,"E7","Far south building"]
+    ]},
+  { id: "lithium", name: "Lithium", img: "images/02_lithium.webp", w: 568, h: 573,
+    note: "Lithium refinery. Wide east–west map; warehouse roof south-west, car park south-east.",
+    official: ["Back Gate","Excavator","Refinery","Silos"],
+    photos: {
+      "Back Gate": ["official/MW4_Lithium_Back_Gate.webp", "Sandy yard with a dumpster, armored truck and barrels; a ramp goes down beside the refinery tower. \"Zona de Descontaminacion\" sign on the perimeter wall."],
+      "Excavator": ["official/MW4_Lithium_Excavator.webp", "Orange excavator in a dirt lane between the white warehouse with green numbered roller bays and the refinery tower."],
+      "Refinery": ["official/MW4_Lithium_Refinery.webp", "White interior hall with a MEXALIO logo wall, wall-mounted boilers and a teal pump on a blue tarp. Yellow-lined corridor to a yellow cabinet."],
+      "Silos": ["official/MW4_Lithium_Silos.webp", "Road between a blue MEXALIO fence and white MEXALIO silos under a pipe gantry, refinery tower at the end."],
+      "Lab": ["official/MW4_Lithium_HP_03.webp", "Clean room with a blue epoxy floor, emergency eyewash showers, shelves of blue cloths and double doors. (Official Hardpoint 3.)"],
+      "Packing": ["official/MW4_Lithium_HP_02.webp", "Grey metal storage hall with MEXALIO bulk bags on pallets and roller doors onto the yard. (Official Hardpoint 2.)", "medium"],
+      "Warehouse": ["official/MW4_Lithium_HP_04.webp", "Warehouse bay with a green-and-yellow floor, a pallet of lithium ingots and a forklift; the excavator is visible outside. (Official Hardpoint 4.)", "medium"],
+      "Ramp": ["official/MW4_Lithium_Dom_A.webp", "A flag in the sandy yard by the dumpster, cones and armored truck, next to where a ramp drops underground. (Official Domination A.)", "low"],
+      "Pit": ["moba/lithium-pit.webp", "Beside a corrugated metal wall and low concrete ledge, facing a grey metal warehouse; a tall white MEXALIO silo on the right against the cliff. (In-game HUD: Pit.)", "", MOBA("lithium")],
+      "Power Station": ["moba/lithium-power-station.webp", "Dirt ground by a concrete block sprayed \"324-C\". Ahead, a blue-white striped MEXALIO building on stilts over yellow-green toxic water, smoking refinery tower. (HUD: Power Station.)", "", MOBA("lithium")],
+      "Runoff": ["moba/lithium-runoff.webp", "Concrete ledge with yellow railings beside a yellow-green runoff pool, facing a blue-white striped building with yellow stairs. (HUD: Runoff Area.)", "", MOBA("lithium")],
+      "Main Road": ["moba/lithium-road.webp", "Behind a grey-brown camo container; ahead a raised white metal building with blue double doors and a yellow-railed walkway. (HUD: Road, by the A flag.)", "medium", MOBA("lithium")]
+    },
+    extra: [
+      ["Aerial view from the south", "cod-mw4-lithium-4-1080.jpg", "Yellow excavators on red dirt in front of the long white warehouse roof, car park to the right, refinery behind."],
+      ["Aerial view from the west", "cod-mw4-lithium-5-1080.jpg", "Domed refinery tower with a fire on its side, silver pipe bridges to the white silos, quarry cliffs on the left."]
+    ],
+    spots: [
+      ["Pit",172,227,"D3","North-west"],
+      ["Catwalk",238,206,"E3","North, east of Pit"],
+      ["Refinery",238,247,"E3–E4","North-west of center; B flag east of it","B"],
+      ["Runoff",356,208,"F3","North-center"],
+      ["Tarps",340,242,"F3–F4","North-east of center"],
+      ["Tunnel",365,268,"F4","Just north-east of center"],
+      ["Overpass",378,282,"F4","East of center, next to Tunnel"],
+      ["Power Station",440,248,"G3–G4","North-east"],
+      ["Lab",400,290,"G4","East of center"],
+      ["Silos",182,320,"D4–D5","West; C flag just north","C"],
+      ["Ramp",386,320,"F4–G5","South-east of center"],
+      ["Back Gate",498,328,"H4–H5","East edge, by the orange spawn marker"],
+      ["Main Road",314,347,"F5","South of center; A flag just east","A"],
+      ["Warehouse",240,390,"E5–E6","South-west long building"],
+      ["Packing",328,400,"F5–F6","South"],
+      ["Alley",405,410,"G5–G6","South-east"],
+      ["Excavator",282,457,"E6","Far south"]
+    ]},
+  { id: "mumbai", name: "Mumbai", img: "images/03_mumbai.webp", w: 592, h: 595,
+    note: "Dense city block. Tall north–south map; train track along the east edge.",
+    photos: {
+      "Market Entrance": ["mw4-mumbai-spawn-2-1080.jpg", "Street beside the market's brick arcade with red-and-white striped arches and a clock tower with a red spire. A truck with boxes and yellow shop signs.", "medium"],
+      "Apartments": ["mw4-mumbai-apartments-1080.jpg", "Tall pink and cream apartment blocks with a pillared ground-floor carport. Tiled courtyard with a big tree, blue planter, yellow taxi and a red box."],
+      "Hideout": ["mw4-mumbai-hideout-1080.jpg", "Dim kitchen lit warm yellow: ceiling fan, white fridge and cabinets, tiled walls. A broken hole in the brick wall and a yellow work light in front."],
+      "Market": ["mw4-mumbai-market-1080.jpg", "Inside the big market hall: arched glass skylight, striped stone arches, fruit stalls with red awnings and a carved stone fountain."],
+      "Slums (south)": ["mw4-mumbai-slums-1080.jpg", "Muddy dirt lane with rubble and weeds. Small pink and yellow shacks, a green-and-yellow tuk-tuk, satellite dishes, tower blocks behind.", "low"],
+      "Market Street": ["official/MW4_Mumbai_HP_04.webp", "Narrow street with a Full Bowl restaurant, closed shutters and flower garlands; the market's arched glass-roofed hall at the end. (Official Hardpoint 4.)", "medium"],
+      "Slums (north)": ["official/MW4_Mumbai_SND_B.webp", "Bomb site cases beside a pink shack next to a muddy railway track lined with slum houses; high-rises behind. (Official S&D B.)", "medium"],
+      "Main Street": ["official/MW4_Mumbai_Dom_A.webp", "Paved street with parked vans, a flatbed truck, shopfronts and blue tarps strung overhead. (Official Domination A.)", "medium"]
+    },
+    extra: [
+      ["Spawn view (Apartments plaza)", "mw4-mumbai-spawn-1-1080.jpg", "Tiled plaza with a tree in a blue planter, a mural of a woman in a face mask, and a blue corrugated fence. Same plaza as Apartments.", "medium"]
+    ],
+    spots: [
+      ["Market Entrance",336,152,"F2","North-east of Market"],
+      ["Market",255,192,"E2–E3","Big building, north"],
+      ["Market Street",284,268,"E3–E4","North of center; C flag at its west end","C"],
+      ["Slums (north)",368,268,"F3–F4","North-east of center"],
+      ["Train",408,295,"G4","East edge, train track"],
+      ["Sneaky Pipe",170,300,"C4–D4","West edge"],
+      ["Hideout",254,312,"D4–E4","Just west of center"],
+      ["Slums (south)",368,327,"F4","East of center; B flag just north","B"],
+      ["Main Street",287,356,"E5","South of center; A flag at its west end","A"],
+      ["Alley",225,408,"D5","South-west"],
+      ["Apartments",296,443,"E5–E6","South"]
+    ]},
+  { id: "munition", name: "Munition", img: "images/04_munition.webp", w: 573, h: 573,
+    note: "Military munitions base. Wide east–west map; two hangar roofs far west, curved road on the north-east edge.",
+    photos: {
+      "Cache": ["mw4-munition-missile-cache-1080.jpg", "Dark concrete storage room with stacked crates of red-tipped missiles under green tarps. A Korean propaganda banner in a window on the left."],
+      "Mural": ["mw4-munition-mural-1080.jpg", "Big stone monument with a bronze relief of soldiers raising a flag, beside a wet road. White comms building with a lattice mast, guard hut and wooden watchtower behind."],
+      "Research": ["mw4-munition-research-room-1080.jpg", "Green-walled office with a large map table and racks of electronics. Two framed leader portraits on the wall, papers on the floor.", "medium"],
+      "Water Tower": ["mw4-munition-water-tower-1080.jpg", "Wet concrete yard under a steel lattice tower. Long green missile-launcher truck by a hangar with a red gantry crane; red-roofed building on the right.", "medium"],
+      "Convoy": ["mw4-munition-convoy-1080.jpg", "Concrete lot with yellow parking lines, a green camo military truck and a beige guardhouse. Comms tower with satellite dishes behind barbed-wire walls.", "medium"],
+      "Garage": ["mw4-munition-garage-1080.jpg", "Inside a green steel hangar: a large green missile-launcher truck under a red overhead crane. Metal stairs up to a walkway on the right."],
+      "Skybridge": ["official/MW4_Munition_HP_04.webp", "Indoor tiled corridor with a green blast door, a landscape painting and windows at the far end. (Official Hardpoint 4.)", "medium"],
+      "Courtyard": ["official/MW4_Munition_HP_05.webp", "Covered concrete bay with floor grating opening to a fenced perimeter, a green military trailer and pine trees. (Official Hardpoint 5.)", "low"],
+      "Gate": ["official/MW4_Munition_HP_03.webp", "Small concrete guard booth beside a road, a green barred gate, perimeter fence and a sign. (Official Hardpoint 3. In-game HUD calls this area Side Gate.)"],
+      "War Room": ["moba/munition-war-room.webp", "Dim concrete corridor behind a yellow-black hazard barrier; pipes along the ceiling, open doorway into a lit room. (HUD: War Room; ladder up to Hardpoint 4.)", "", MOBA("munition")],
+      "Main Road": ["moba/munition-main-road.webp", "Outdoor road beside a pale concrete building with a grey door and a climbable orange pipe; red-sign building ahead. (HUD: Main Road.)", "", MOBA("munition")],
+      "Load Dock": ["moba/munition-load-dock.webp", "Behind a camo military truck; a building with a rusty red corrugated roof, two white-framed openings, a concrete ramp and chain-link gate. (HUD: Loading Dock.)", "", MOBA("munition")]
+    },
+    extra: [
+      ["Spawn view (east gate, toward Mural)", "mw4-munition-spawn-1-1080.jpg", "Backlit view through the east gate pillars toward the bronze soldier mural. Tall lattice tower, black fence and snowy pines behind.", "medium"],
+      ["Spawn view (rail lane by hangar)", "mw4-munition-spawn-2-1080.jpg", "Narrow concrete lane with rail tracks beside a green corrugated hangar wall. Orange crane leg, yellow chemical tanks, barrels, a small bunker door.", "low"]
+    ],
+    spots: [
+      ["Decontamination",265,332,"E4–E5","Line end near Garage / Main Road"],
+      ["Monitors",262,300,"E4","Line end just west of Skybridge"],
+      ["Research",362,322,"F4","Line end east of center"],
+      ["Ladder",347,332,"F4–F5","Line end east of center, south of Research"],
+      ["War Room",375,295,"F4","Line end at the west side of Courtyard"],
+      ["Convoy",251,252,"D3–E4","North-west of center; B flag just east","B"],
+      ["Side Road",455,272,"G3–G4","Curved road along the north-east edge"],
+      ["Skybridge",295,317,"E4","Just south of center"],
+      ["Courtyard",405,317,"F4–G4","East of center"],
+      ["Crane",192,324,"D4","West of center"],
+      ["Hangers",133,337,"C4–C5","Far west, between the hangar roofs"],
+      ["Garage",232,343,"D5–E5","South-west of center"],
+      ["Main Road",315,356,"E5","South of center"],
+      ["Gate",440,355,"G5","East"],
+      ["Cache",312,384,"E5","South of Main Road"],
+      ["Load Dock",380,397,"F5","South-east"],
+      ["Mural",473,410,"G5–H6","Far south-east; A flag just west","A"],
+      ["Water Tower",213,435,"D6","South-west; C flag just north","C"]
+    ]},
+  { id: "nautical", name: "Nautical", img: "images/05_nautical.webp", w: 577, h: 580,
+    note: "A ship lying west (stern) to east (bow). No A/B/C markers on this callout map.",
+    photos: {
+      "Passenger": ["mw4-nautical-passenger-cabin-1080.jpg", "Bright two-storey lounge: beige speckled floor, wood-clad pillars, frosted-glass counter, grey booths. Wall mural reads \"HAJIN CITY\"; railed balcony overhead.", "medium"],
+      "Rear Deck": ["mw4-nautical-rear-deck-1080.jpg", "Open wet deck with a yellow-brown floor and black numbered circles. White superstructure with vents, green door \"5\", life rings and a storage bench."],
+      "Restaurant": ["mw4-nautical-restaurant-1080.jpg", "Long wooden food counter with glass sneeze guards, menu boards, TV screens and a TRASH bin. Korean food banners under an open atrium balcony."],
+      "Front Deck": ["mw4-nautical-front-deck-1080.jpg", "Open blue deck facing the white bridge front with big slanted windows and the ship's Korean name. Floodlights, door \"1\", life ring, walkway overhead."],
+      "Store": ["official/MW4_Nautical_HP_01.webp", "Bright convenience store with snack shelves, gachapon capsule machines and drink fridges; a doorway leads into a corridor. (Official Hardpoint 1.)"],
+      "Burn Box": ["official/MW4_Nautical_SND_B.webp", "Dark fire-scorched room with burnt debris and embers; a clean white room through the doorway. (Official S&D B.)", "low"],
+      "Stern": ["mw4-nautical-spawn-1-1080.jpg", "Night vehicle deck with a green floor and yellow lines; blue bus, white SUV, van and box trucks under an overhang. (Official west spawn.)", "medium"],
+      "Bow": ["mw4-nautical-spawn-2-1080.jpg", "Night vehicle deck with burning overturned trucks, a white stairwell block and the big Korean name sign; radar mast above. (Official east spawn.)", "medium"],
+      "Corridor": ["moba/nautical-corridor.webp", "Ship interior with white-grey walls and navy wainscot; wooden double door with a blue mat, green door \"4\", exit signs. (HUD: Corridor.)", "", MOBA("nautical")]
+    },
+    extra: [
+      ["Storage Room (in-game name)", "moba/nautical-storage-room.webp", "Dark navy corridor with a life ring and clothes on the floor, looking into a bright white room with a green \"Goh24\" sign. (HUD: Storage Room.)", "", MOBA("nautical")],
+      ["Rear Starboard (in-game name)", "moba/nautical-rear-starboard.webp", "Night outer deck behind a white block; grey superstructure with a camera, railing balcony above, green door \"6\". (HUD: Rear Starboard.)", "", MOBA("nautical")]
+    ],
+    spots: [
+      ["Stern",83,284,"C4","West tip, by the orange spawn marker"],
+      ["Rear Deck",185,300,"D4","Open deck east of Stern"],
+      ["Restaurant",228,300,"D4–E4","East of Rear Deck"],
+      ["Observation",303,255,"E4–F4","North side, middle"],
+      ["Store",290,284,"E4","Middle, north of Corridor"],
+      ["Corridor",297,302,"E4","Center line of the ship"],
+      ["Elevator",297,321,"E4–E5","Middle, south of Corridor"],
+      ["Passenger",375,300,"F4","East of the middle"],
+      ["Front Deck",405,293,"F4–G4","Open deck before the bow"],
+      ["Bow",484,301,"G4–H4","East tip"],
+      ["Burn Box",302,350,"E5","South side, middle"],
+      ["Drip Room",303,374,"E5","Below Burn Box"]
+    ]},
+  { id: "sentry", name: "Sentry", img: "images/06_sentry.webp", w: 576, h: 580,
+    note: "Walled compound, rectangle C3–H6. Main gate on the west wall.",
+    photos: {
+      "Driveway": ["mw4-sentry-driveway-1080.jpg", "Snowy road beside the \"03 СТАНЦИЯ\" building with icicles. White 4x4, snowy truck and sheds ahead; radar dome and slanted radar tower behind.", "medium"],
+      "Depot": ["mw4-sentry-fuel-depot-1080.jpg", "Three white STALGAZ fuel tanks with yellow posts in the snow, slanted radar tower on the right. Official name \"Fuel Depot\"; its marker is on the east wall.", "medium"],
+      "Utility": ["official/MW4_Sentry_HP_05.webp", "Snowy yard with electrical cabinets and transformer boxes; the \"02 КАЗАРМЫ\" barracks behind. (Official Hardpoint 5.)", "medium"],
+      "Dome": ["official/MW4_Sentry_HP_03.webp", "Snowy passage beside a tall curved corrugated wall, red-railed catwalks and stairs overhead. (Official Hardpoint 3.)", "medium"],
+      "Catwalks": ["official/MW4_Sentry_SND_B.webp", "Bomb-site crates in the snow beside metal stairs up to elevated walkways and a fenced building. (Official S&D B. A gameplay shot at this site reads \"Generator\" on the HUD.)", "low"],
+      "Shed": ["moba/sentry-shed.webp", "Snowy ground beside a weathered concrete pillar, facing the green wooden \"02 КАЗАРМЫ\" barracks; tall blue corrugated hangar wall on the right. (HUD: Shed.)", "", MOBA("sentry")],
+      "Garage": ["moba/sentry-garage.webp", "Inside a concrete garage with a frosty cracked floor, under a big snow-dusted military truck; workbenches, red toolboxes, grey lockers. (HUD: Garage.)", "", MOBA("sentry")],
+      "Fuel": ["moba/sentry-fuel-truck.webp", "Snowy base behind a round post; ahead the tall A-frame radar building with red lights, white jeeps, a wrecked armoured vehicle. (HUD: Fuel Truck.)", "medium", MOBA("sentry")],
+      "Generators": ["mw4-sentry-generator-1080.jpg", "Dark industrial hall with a yellow diesel generator behind grey scaffolding and red rails. Grey control panel with dials on the left."],
+      "Main Gate": ["mw4-sentry-spawn-1-1080.jpg", "Entrance with a round gold emblem sign, a snowy APC tilted by a flagpole, old trucks. Huge slanted radar tower, dome and \"01 ТРАНСПОРТ\" garage ahead. (Official west spawn.)"],
+      "Barracks": ["mw4-sentry-barracks-1080.jpg", "Wrecked interior with the roof caved in to the sky. Snow on the floor, torn metal sheets, stacked bunk-bed mattresses and a grey locker."],
+      "Control": ["mw4-sentry-control-center-1080.jpg", "Control room with thick grey columns and consoles. Red world-map screens, \"03\" stencil on the wall, black cables on a snowy floor."]
+    },
+    extra: [
+      ["Spawn view (outside Barracks)", "mw4-sentry-spawn-2-1080.jpg", "Wooden two-storey building marked \"02 КАЗАРМЫ\" on the left, stacked lumber pallets on the right, giant slanted radar tower behind.", "medium"]
+    ],
+    spots: [
+      ["Shed",224,208,"D3","North wall, west half"],
+      ["Barracks",356,212,"F3","North wall, east half","A"],
+      ["Medical",474,242,"H3–H4","North-east corner, octagon roof"],
+      ["Fuel",153,246,"C3–C4","North-west"],
+      ["Main Gate",103,302,"B4–C4","West wall opening, orange spawn marker"],
+      ["Driveway",185,280,"C4–D4","From Main Gate toward center"],
+      ["Control",252,325,"E4–E5","Just south-west of center; B flag east of it","B"],
+      ["Utility",386,318,"F4–G5","East of center"],
+      ["Depot",465,320,"H4–H5","East wall"],
+      ["Garage",181,390,"C5–D6","South-west corner"],
+      ["Dome",287,390,"E5","South of center; C flag just west","C"],
+      ["Generators",375,383,"F5","South-east of center"],
+      ["Substation",495,380,"H5","South-east corner"],
+      ["Catwalks",315,380,"E5–F5","Line end between Dome and Generators"]
+    ]},
+  { id: "reactor-u92", name: "Reactor U92", img: "images/07_reactor_u92.webp", w: 580, h: 580,
+    note: "Nuclear plant. Tall north–south map; big round reactor building on the west.",
+    photos: {
+      "Train": ["mw4-reactor-u92-spawn-1-1080.jpg", "Blue-white HNR locomotive 6150 on rails in a rainy yard. Steel truss skybridge, grey office block with a yellow ladder, white roller door."],
+      "Statue": ["mw4-reactor-u92-statue-1080.jpg", "Plaza with a steel sphere and rings on a blue wave sculpture on an HNR plinth. Blue wave logo on the wall, orange doorway, flatbed truck."],
+      "Blue Cars": ["mw4-reactor-u92-train-cars-1080.jpg", "Row of blue open freight railcars beside a grey-and-blue striped building with a roller door. Steel pipe truss overhead, rubble on the ground."],
+      "Transformers": ["mw4-reactor-u92-transformers-1080.jpg", "Gravel yard with two black transformers behind a \"Haneul Nuclear Reactor\" sign. Big grey and yellow pipes overhead, reactor dome in the back."],
+      "Dock": ["mw4-reactor-u92-loading-dock-1080.jpg", "Alley between a concrete office with \"2026\" posters and a blue-striped plant. Two steel tanks on a frame, roller door, cooling tower behind.", "medium"],
+      "Reactor": ["official/MW4_Reactor_U92_HP_01.webp", "Glowing blue round reactor pool with rubble; a large yellow vault door at the far wall. (Official Hardpoint 1.)", "medium"],
+      "Pump Station": ["official/MW4_Reactor_U92_Dom_A.webp", "Flooded hall with the A flag in green water, a forklift, a ramp to a control room and big vertical pump pipes. (Official Domination A.)"],
+      "Admin": ["official/MW4_Reactor_U92_Dom_C.webp", "Office lobby with the C flag, a clock pillar, reception desk, trophy cabinets and green chairs; the train is visible outside. (Official Domination C.)"],
+      "Waste Treatment": ["official/MW4_Reactor_U92_HP_02.webp", "Yard with stacked yellow radioactive-waste barrels, blue HNR fencing, big pipes and power pylons. (Official Hardpoint 2.)", "medium"]
+    },
+    extra: [
+      ["Reactor Hall (official name)", "mw4-reactor-u92-reactor-hall-1080.jpg", "Yellow-walled locker corridor with blue and orange hazmat suits, hard hats and floor arrows. The official marker is inside the reactor building.", "medium"]
+    ],
+    spots: [
+      ["Train",320,146,"F2","North end, by the orange spawn marker"],
+      ["Admin",368,141,"F2–G3","North-east building","C"],
+      ["Entrance",265,170,"E3–F3","North"],
+      ["Control Room",197,197,"D3","Top of the reactor building"],
+      ["Big Door",263,250,"E4","Just north-west of center"],
+      ["Dock",320,255,"F4","Center","B"],
+      ["Transformers",396,252,"G4","East of center"],
+      ["Reactor",208,285,"D4","Inside the round reactor building"],
+      ["Maintanence",173,333,"D5","South-west"],
+      ["Blue Cars",288,365,"E5–F5","South of center"],
+      ["Waste Treatment",335,365,"F5","South-east of center"],
+      ["Pump Station",185,392,"D5–D6","South-west; A flag just north-east","A"],
+      ["Decontamination",265,372,"E5","Line end near Blue Cars, west side"],
+      ["Statue",290,467,"F6–F7","South corridor"]
+    ]},
+  { id: "rooftops", name: "Rooftops", img: "images/08_rooftops.webp", w: 564, h: 561,
+    note: "Connected city rooftops. Wide east–west map; many callouts use leader lines.",
+    photos: {
+      "Graffiti": ["mw4-rooftops-spawn-2-1080.jpg", "Snowy roof in front of a brick block with a big black crow mural tagged \"CAST\". Graffiti-covered shed beside it, glass greenhouse on the right. (Official east spawn.)"],
+      "Laundry": ["official/MW4_Rooftops_HP_01.webp", "Indoor laundry room with stacked washing machines, tiled floor, detergent shelves and baskets. (Official Hardpoint 1.)"],
+      "Fans": ["official/MW4_Rooftops_HP_02.webp", "Snowy roof with big fan grilles in the floor and a cooling-tower unit; a parked car below to the west. (Official Hardpoint 2.)"],
+      "Greenhouse": ["official/MW4_Rooftops_HP_03.webp", "Glass-roofed greenhouse with hanging ferns, plant shelves and a wooden deck; mural wall beyond. (Official Hardpoint 3.)"],
+      "Pigeon": ["official/MW4_Rooftops_HP_06.webp", "Small rooftop yard with wooden pigeon coops, a dog graffiti mural and the big woman mural behind. (Official Hardpoint 6.)"],
+      "Construction": ["official/MW4_Rooftops_SND_A.webp", "Roof with stacked lumber on pallets, military crates, chain-link fence sections and blue-taped floor marks. (Official S&D A.)", "medium"],
+      "Center": ["mw4-rooftops-center-1080.jpg", "Red \"HOTEL TIMES WEST\" sign on the left, big wooden water tower on a rusty stand on the right. Grey AC units and two small pyramid skylights.", "medium"],
+      "HVAC": ["mw4-rooftops-hvac-1080.jpg", "Big cream AC units next to a raised platform wrapped in green mesh with stairs. Flat glass skylight on the snow, vertical green HOTEL sign.", "medium"],
+      "Parking Lot": ["mw4-rooftops-parking-lot-1080.jpg", "Two snow-covered cars, a silver sedan and a white hatchback, by a corrugated metal shed. Beige rooftop buildings and a fenced HVAC deck behind."],
+      "Patio": ["mw4-rooftops-patio-1080.jpg", "Wooden pergola bar with drinks, red balloons, bunting, a grill and patio heaters on a wood deck. EXIT door on the left."],
+      "Skylights": ["mw4-rooftops-skylight-1080.jpg", "Dark pyramid skylight in the middle of a snowy, graffiti-tagged roof. Crow \"CAST\" mural and woman mural behind, water tower on the left."]
+    },
+    spots: [
+      ["Parking Lot",82,295,"C4","West end, orange spawn marker"],
+      ["Fans",172,248,"D3–D4","North-west; A flag just west","A"],
+      ["Electrical",210,275,"D4","Line end east of Fans"],
+      ["Platform",215,330,"D5","Line end south-west of center"],
+      ["HVAC",194,370,"D5","South-west"],
+      ["Laundry",250,312,"E4","Line end just west of center"],
+      ["Patio",254,243,"E3–E4","North of center"],
+      ["Scaffolds",338,200,"F3","North edge"],
+      ["Construction",338,254,"F3–F4","North-east of center"],
+      ["Catwalks",360,275,"F4","Line end at Construction"],
+      ["Storage",380,292,"F4–G4","Line end east of Construction"],
+      ["Center",303,337,"E4–F5","South of the center marker","B"],
+      ["Water Tower",348,355,"F5","Line end south-east of center"],
+      ["Boiler",360,320,"F4–F5","Line end east of center"],
+      ["Pigeon",390,325,"G4–G5","Line end at Skylights"],
+      ["Skylights",410,315,"G4","East of center"],
+      ["Greenhouse",469,264,"G4","North-east","C"],
+      ["Tower",447,356,"G5","South-east"],
+      ["Graffiti",503,342,"H4–H5","East end"]
+    ]},
+  { id: "silkworm", name: "Silkworm", img: "images/09_silkworm.png", w: 569, h: 568,
+    note: "City block, tall north–south. The map center marker sits in the south at Parking Lot.",
+    photos: {
+      "Main Street": ["mw4-silkworm-main-street-1080.jpg", "Wide Korean shopping street with a red traffic light, a \"30\" speed sign and an orange karaoke front. MONEY EXCHANGE sign, crab sign, white parked cars."],
+      "Parking Lot": ["mw4-silkworm-spawn-1-1080.jpg", "Black 8-wheel POLICE armoured vehicle in a lot beside a blue-red \"P 24h\" parking sign. Low apartment blocks and a black car on the right.", "medium"],
+      "Apt. Alley": ["mw4-silkworm-apartment-alley-1080.jpg", "Narrow cracked concrete alley sloping down between a red brick wall with a green tiled cap and a beige apartment block with AC units."],
+      "Court": ["mw4-silkworm-basketball-court-1080.jpg", "Street under a pink banner and strings of yellow lanterns, beside an orange karaoke building and a photo booth. Court itself is not in view; likely its approach.", "low"],
+      "Store": ["mw4-silkworm-convenience-store-1080.jpg", "Bright convenience store: white tiled floor, green trim, snack shelves on the right, counter on the left. Glass doors look out to the KTR building."],
+      "Game Room": ["mw4-silkworm-game-room-1080.jpg", "Dim PC room with orange ceiling lights, a lit drink vending machine and game posters. Water coolers by an orange \"PC\" sign, curved grey carpet."],
+      "Subway": ["official/MW4_Silkworm_Dom_B.webp", "Subway entrance hall with blue line-5 signs, ticket windows, yellow tactile paving and the B flag. (Official Domination B.)"],
+      "Yellow Brick Rd.": ["official/MW4_Silkworm_Dom_A.webp", "Street corner with the A flag beside a white car, a \"MOKA FRIENDS\" shopfront and a big cartoon billboard. (Official Domination A.)", "low"],
+      "Pillars": ["official/MW4_Silkworm_Dom_C.webp", "C flag in a wet street in front of HAN-GO Korean BBQ, a stone-pillared arcade on the left; between Court and Pillars. (Official Domination C.)", "low"]
+    },
+    spots: [
+      ["Court",233,160,"D2–E2","North end; C flag just south","C"],
+      ["Dumpster",138,248,"C3–C4","West edge"],
+      ["Main Street",228,272,"D3–D5","Diagonal street through the middle"],
+      ["Pillars",335,200,"F3–F4","North-east"],
+      ["Subway",271,278,"E4","Middle; B flag just north","B"],
+      ["Game Room",372,263,"F4–G4","East of Subway"],
+      ["Store",348,310,"F5","South-east, below Game Room"],
+      ["Yellow Brick Rd.",312,305,"F5","Line end between A flag and Store"],
+      ["Apt. Alley",190,375,"C6–D6","South-west"],
+      ["Parking Lot",341,416,"E7–F7","South end; A flag north of it","A"]
+    ]},
+  { id: "transit-213", name: "Transit 213", img: "images/10_transit_213.webp", w: 572, h: 577,
+    note: "Bus station. Red, Green, Blue and Yellow are likely coloured buses or bus bays.",
+    photos: {
+      "Apartments": ["mw4-transit-213-repair-shop-1080.jpg", "Green \"BUS DEPOT OFFICE\" sign over grey roller shutters; grey building with green roof trim. Official name \"Repair Shop\", but its marker sits at this south-east spot.", "medium"],
+      "Repair Shop": ["moba/transit-213-repair-shop.webp", "Sunlit street facing a grey warehouse with shutters, red Devanagari \"स्टोरेज\" (storage) text, red garage door and AC units; towers behind. (HUD: Repair Shop.)", "", MOBA("transit-213")],
+      "Luggage": ["official/MW4_Transit_213_HP_05.webp", "Caged luggage carts piled with suitcases beside red \"BAZAAR HUB\" buses with garlands. (Official Hardpoint 5.)"],
+      "Red": ["official/MW4_Transit_213_HP_02.webp", "Walled concrete corner with a wheeled bin and a gate to a street with an auto-rickshaw. (Official Hardpoint 2.)", "low"],
+      "Yellow": ["official/MW4_Transit_213_HP_04.webp", "Narrow overgrown alley between a rusty yellow bus and the perimeter wall. (Official Hardpoint 4.)"],
+      "Blue": ["official/MW4_Transit_213_HP_03.webp", "Overgrown dirt lot with a blue bus and an old bus, a green bin and the big grandmother mural behind. (Official Hardpoint 3.)", "medium"],
+      "Toilets": ["mw4-transit-213-toilets-1080.jpg", "Grey blue-door portable toilet beside an old red-black \"Bazaar\" bus. \"Rohan\" fuel pumps on the left, grandmother-and-child mural behind.", "medium"],
+      "Green": ["mw4-transit-213-center-lot-1080.jpg", "Two derelict green buses on a dirt, grassy lot (source: \"center lot\"). Yellow and blue tarps on one roof, a tyre rack beside the other."],
+      "Dumpster": ["mw4-transit-213-dumpster-1080.jpg", "Crumbling plaster shed with a tin roof under a big tree. Dark green bin next to a red-black \"BAZAAR HUB\" bus, pink wall on the right.", "medium"],
+      "Gate": ["mw4-transit-213-main-gate-1080.jpg", "Two dusty blue buses on a dirt yard under a large tree, green buses behind, red bus and rusty oil drums on the right. No gate in view, but the official Main Gate marker sits here.", "medium"]
+    },
+    extra: [
+      ["Spawn view (Repair Shop storage building)", "mw4-transit-213-spawn-1-1080.jpg", "Grey two-storey building with green roof trim, AC units and roller shutters with orange Hindi \"storage\" text. Red electrical cabinet in front."],
+      ["Spawn view (north-east, official)", "official/MW4_Transit_213_Spawn_1.webp", "Concrete storage building with shutters, AC units and green roof trim; green bus on the right. Same building as Repair Shop. (Official north-east spawn.)"]
+    ],
+    spots: [
+      ["Toilets",350,190,"F3","North, orange spawn marker"],
+      ["Gas",403,190,"G3","North-east corner, gas station"],
+      ["Dumpster",180,228,"D3","West edge; A flag just east","A"],
+      ["Luggage",270,218,"E3","North, east of Dumpster"],
+      ["Red",305,247,"E3–F4","North of center"],
+      ["Green",282,320,"E4","Center; B flag just above","B"],
+      ["Repair Shop",400,303,"G4","East of center"],
+      ["Blue",198,328,"D4","West of center"],
+      ["Yellow",270,378,"E5","South of center"],
+      ["Gate",173,394,"D5","South-west corner"],
+      ["Apartments",378,393,"F5–G5","South-east; C flag just north-west","C"]
+    ]}
+];
+
+const $ = id => document.getElementById(id);
+let map = null, sel = null, tip = null;
+
+function photoOf(m, name) { return (m.photos || {})[name]; }
+
+function renderRail() {
+  $("rail").innerHTML = "";
+  for (const m of MAPS) {
+    const b = document.createElement("button");
+    const n = Object.keys(m.photos || {}).length;
+    b.innerHTML = `<span>${m.name}</span><span class="count">${n}/${m.spots.length}</span>`;
+    b.title = `${n} of ${m.spots.length} callouts have a photo`;
+    b.onclick = () => { location.hash = m.id; };
+    b.dataset.id = m.id;
+    $("rail").appendChild(b);
+  }
+}
+
+function showMap(id) {
+  map = MAPS.find(m => m.id === id) || MAPS[0];
+  if (map.extra && !map.extraAdded) { // spawn views: list entries with a photo but no pin
+    map.extraAdded = true;
+    for (const [label, file, desc, conf, src] of map.extra) {
+      map.spots.push([label, null, null, "extra", "Extra view. No single callout on the community map."]);
+      map.photos[label] = [file, desc, conf, src];
+    }
+  }
+  for (const b of $("rail").children) b.setAttribute("aria-current", b.dataset.id === map.id);
+  const img = $("mapimg");
+  img.src = map.img; img.alt = `${map.name} callout map`;
+  $("mapnote").textContent = map.note;
+  const box = $("mapbox");
+  box.querySelectorAll(".pin,.tip").forEach(e => e.remove());
+  $("list").innerHTML = "";
+  map.spots.forEach((s, i) => {
+    const [name, x, y] = s;
+    const hasPhoto = !!photoOf(map, name);
+    if (x != null) { // spawn views have no pin, only a list entry
+      const p = document.createElement("button");
+      p.className = "pin" + (hasPhoto ? " has-photo" : "");
+      p.dataset.i = i;
+      p.style.left = (x / map.w * 100) + "%";
+      p.style.top = (y / map.h * 100) + "%";
+      p.setAttribute("aria-label", name);
+      p.onclick = () => select(i);
+      p.onmouseenter = () => { if (+p.dataset.i !== sel) showTip(p, name); };
+      p.onmouseleave = hideTip;
+      box.appendChild(p);
+    }
+    const li = document.createElement("button");
+    li.innerHTML = `<span>${hasPhoto ? '<span class="dot">●</span> ' : ""}${name}</span><span class="g">${s[3]}</span>`;
+    li.onclick = () => select(i);
+    $("list").appendChild(li);
+  });
+  applyFilter();
+  select(Math.max(0, map.spots.findIndex(s => photoOf(map, s[0]))));
+}
+
+function applyFilter() {
+  const only = $("onlyPhotos").checked;
+  $("mapbox").querySelectorAll(".pin").forEach(p => p.classList.toggle("dim", only && !p.classList.contains("has-photo")));
+  [...$("list").children].forEach((b, j) => { b.hidden = only && !photoOf(map, map.spots[j][0]); });
+}
+
+function showTip(pin, text) {
+  hideTip();
+  tip = document.createElement("div");
+  tip.className = "tip"; tip.textContent = text;
+  tip.style.left = pin.style.left; tip.style.top = pin.style.top;
+  $("mapbox").appendChild(tip);
+}
+function hideTip() { if (tip) { tip.remove(); tip = null; } }
+
+function select(i) {
+  sel = i;
+  const [name, , , grid, note, flag] = map.spots[i];
+  const pins = $("mapbox").querySelectorAll(".pin");
+  pins.forEach(p => p.setAttribute("aria-pressed", +p.dataset.i === i));
+  hideTip();
+  $("mapbox").querySelectorAll(".tip.sel").forEach(e => e.remove());
+  const sp = $("mapbox").querySelector(`.pin[data-i="${i}"]`);
+  if (sp) { // keep the selected callout's name visible on the map
+    const t = document.createElement("div");
+    t.className = "tip sel"; t.textContent = name;
+    t.style.left = sp.style.left; t.style.top = sp.style.top;
+    $("mapbox").appendChild(t);
+  }
+  [...$("list").children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+  const ph = photoOf(map, name);
+  const official = (map.official || []).includes(name);
+  $("d-name").textContent = name;
+  $("d-chips").innerHTML =
+    `<span class="chip grid">${grid}</span>` +
+    (flag ? `<span class="chip flag">${flag} flag</span>` : "") +
+    (official ? `<span class="chip official">Official name</span>` : "") +
+    (ph && ph[2] ? `<span class="chip">Photo match: ${ph[2]}</span>` : "");
+  $("d-note").textContent = note;
+  if (ph) {
+    // Photos are saved copies; link back to the official tac map or GamesAtlas.
+    const official = ph[0].startsWith("official/");
+    const srcUrl = ph[3] || (official ? `${OFF}${map.id}/${ph[0].slice(9)}` : GA + ph[0]);
+    const srcName = ph[3] ? "Mobalytics guide" : official ? "Call of Duty tac map" : "GamesAtlas";
+    $("photo").innerHTML = `<button class="zoom" type="button" aria-label="Enlarge photo of ${name}"><img src="photos/${ph[0]}" alt="${name} in-game"></button>`;
+    $("photo").querySelector(".zoom").onclick = () => openLightbox(i);
+    $("photo").querySelector("img").onerror = () => {
+      $("photo").innerHTML = `<div class="empty">Photo did not load. <a href="${srcUrl}" target="_blank" rel="noopener">Open it on ${srcName}</a></div>`;
+    };
+    $("d-desc").innerHTML = `${ph[1]} <a href="${srcUrl}" target="_blank" rel="noopener">Source: ${srcName}</a>`;
+  } else {
+    $("photo").innerHTML = `<div class="empty">No in-game photo found yet for ${name}.</div>`;
+    $("d-desc").textContent = official ? "" : "Community callout name. Not on the official tac map.";
+  }
+}
+
+// --- jump to a callout on any map (search) ---
+let pending = null;
+function selectByName(name) { const i = map.spots.findIndex(s => s[0] === name); if (i >= 0) select(i); }
+function goTo(id, name) {
+  if (map && map.id === id) selectByName(name);
+  else { pending = name; location.hash = id; }
+}
+
+// --- search ---
+function searchHits(q) {
+  const hits = [];
+  for (const m of MAPS) for (const s of m.spots) if (s[1] != null && s[0].toLowerCase().includes(q)) hits.push([m, s[0]]);
+  return hits;
+}
+$("q").addEventListener("input", () => {
+  const q = $("q").value.trim().toLowerCase(), r = $("results");
+  r.innerHTML = "";
+  if (!q) { r.hidden = true; return; }
+  const hits = searchHits(q);
+  for (const [m, name] of hits.slice(0, 15)) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `<span></span><small>${m.name}</small>`;
+    b.firstChild.textContent = name;
+    b.onclick = () => { $("q").value = ""; r.hidden = true; goTo(m.id, name); };
+    r.appendChild(b);
+  }
+  if (!hits.length) { const p = document.createElement("p"); p.className = "none"; p.textContent = "No callout with that name."; r.appendChild(p); }
+  r.hidden = false;
+});
+$("q").addEventListener("keydown", e => {
+  if (e.key === "Enter") { const first = $("results").querySelector("button"); if (first) first.click(); }
+  if (e.key === "Escape") { $("q").value = ""; $("results").hidden = true; }
+});
+document.addEventListener("click", e => { if (!e.target.closest(".search")) $("results").hidden = true; });
+
+// --- photos-only filter (remembered per viewer) ---
+try { $("onlyPhotos").checked = localStorage.getItem("onlyPhotos") === "1"; } catch (_) {}
+$("onlyPhotos").addEventListener("change", () => {
+  try { localStorage.setItem("onlyPhotos", $("onlyPhotos").checked ? "1" : "0"); } catch (_) {}
+  applyFilter();
+});
+
+// --- photo viewer ---
+let lbList = [], lbPos = 0, lastFocus = null;
+function openOverlay(id, focusId) { lastFocus = document.activeElement; $(id).hidden = false; $(focusId).focus(); }
+function closeOverlays() {
+  $("lightbox").hidden = true;
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+function openLightbox(i) {
+  lbList = map.spots.map((s, j) => j).filter(j => photoOf(map, map.spots[j][0]));
+  lbPos = Math.max(0, lbList.indexOf(i));
+  renderLightbox();
+  openOverlay("lightbox", "lb-close");
+}
+function renderLightbox() {
+  const j = lbList[lbPos], s = map.spots[j], ph = photoOf(map, s[0]);
+  $("lb-img").src = "photos/" + ph[0];
+  $("lb-img").alt = s[0] + " in-game";
+  $("lb-title").textContent = s[0];
+  $("lb-sub").textContent = `${map.name} · ${s[3]} · ${lbPos + 1} of ${lbList.length}`;
+  select(j);
+}
+function lbStep(d) { lbPos = (lbPos + d + lbList.length) % lbList.length; renderLightbox(); }
+$("lb-prev").onclick = () => lbStep(-1);
+$("lb-next").onclick = () => lbStep(1);
+$("lb-close").onclick = closeOverlays;
+
+$("lightbox").addEventListener("click", e => { if (e.target === $("lightbox")) closeOverlays(); });
+
+document.addEventListener("keydown", e => {
+  const lbOpen = !$("lightbox").hidden;
+  if (lbOpen) {
+    if (e.key === "Escape") closeOverlays();
+    if (e.key === "ArrowRight") lbStep(1);
+    if (e.key === "ArrowLeft") lbStep(-1);
+    return;
+  }
+  if (!map || e.target.closest("input")) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowRight") { select((sel + 1) % map.spots.length); e.preventDefault(); }
+  if (e.key === "ArrowUp" || e.key === "ArrowLeft") { select((sel - 1 + map.spots.length) % map.spots.length); e.preventDefault(); }
+});
+
+renderRail();
+const route = () => {
+  showMap(location.hash.slice(1));
+  if (pending) { selectByName(pending); pending = null; }
+};
+window.addEventListener("hashchange", route);
+route();
+</script>

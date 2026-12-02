@@ -1,0 +1,104 @@
+{
+  "_about": "Markers scraped 2026-12-02 from the callofduty.com MW4 interactive tac maps. x/y are official tac-map pixels. Photo URL = base + map + '/' + file.",
+  "base": "https://www.callofduty.com/content/dam/atvi/callofduty/cod-touchui/guides/games/mw4/tac-map/",
+  "maps": {
+    "coal": [
+      ["Team 2 Spawn",1020,1778,"MW4_Coal_Spawn_2.webp"],["Team 1 Spawn",1358,276,"MW4_Coal_Spawn_1.webp"],
+      ["Conveyor",1154,1126,"MW4_Coal_Conveyor.webp"],["Foreman's Office",824,1748,"MW4_Coal_Foremans_Office.webp"],
+      ["Garage",1480,838,"MW4_Coal_Garage.webp"],["Smokestack",1048,572,"MW4_Coal_Smokestack.webp"],
+      ["Stockpiles",765,1048,"MW4_Coal_Stockpiles.webp"],["Trucks",1132,1356,"MW4_Coal_Trucks.webp"],
+      ["Dom A",1150,1540,"MW4_Coal_Dom_A.webp"],["Dom B",1092,1170,"MW4_Coal_Dom_B.webp"],["Dom C",1270,696,"MW4_Coal_Dom_C.webp"],
+      ["HP 1",1086,1150,"MW4_Coal_HP_01.webp"],["HP 2",1086,1150,"MW4_Coal_HP_02.webp"],["HP 3",752,1165,"MW4_Coal_HP_03.webp"],
+      ["HP 4",1461,1192,"MW4_Coal_HP_04.webp"],["HP 5",812,1532,"MW4_Coal_HP_05.webp"],
+      ["SnD A",1462,1230,"MW4_Coal_SND_A.webp"],["SnD B",744,1276,"MW4_Coal_SND_B.webp"]
+    ],
+    "lithium": [
+      ["Team 2 Spawn",258,996,"MW4_Lithium_Spawn_2.webp"],["Team 1 Spawn",1856,1094,"MW4_Lithium_Spawn_1.webp"],
+      ["Back Gate",1726,1272,"MW4_Lithium_Back_Gate.webp"],["Excavator",1004,1272,"MW4_Lithium_Excavator.webp"],
+      ["Refinery",1048,684,"MW4_Lithium_Refinery.webp"],["Silos",510,1004,"MW4_Lithium_Silos.webp"],
+      ["Dom A",1456,1200,"MW4_Lithium_Dom_A.webp"],["Dom B",1034,744,"MW4_Lithium_Dom_B.webp"],["Dom C",528,956,"MW4_Lithium_Dom_C.webp"],
+      ["HP 1",1020,748,"MW4_Lithium_HP_01.webp"],["HP 2",1158,1414,"MW4_Lithium_HP_02.webp"],["HP 3",1504,928,"MW4_Lithium_HP_03.webp"],
+      ["HP 4",810,1396,"MW4_Lithium_HP_04.webp"],["HP 5",1470,1196,"MW4_Lithium_HP_05.webp"],["HP 6",760,1036,"MW4_Lithium_HP_06.webp"],
+      ["SnD A",992,1356,"MW4_Lithium_SND_A.webp"],["SnD B",936,738,"MW4_Lithium_SND_B.webp"]
+    ],
+    "mumbai": [
+      ["Team 1 Spawn",1017,1575,"MW4_Mumbai_Spawn_1.webp"],["Team 2 Spawn",1143,358,"MW4_Mumbai_Spawn_2.webp"],
+      ["Apartments",1021,1456,"MW4_Mumbai_Apartments.webp"],["Hideout",871,985,"MW4_Mumbai_Hideout.webp"],
+      ["Market",830,480,"MW4_Mumbai_Market.webp"],["Market Entrance",1157,623,"MW4_Mumbai_Market_Entrance.webp"],
+      ["Slums",null,null,"MW4_Mumbai_Slums.webp"],
+      ["Dom A",679,1197,"MW4_Mumbai_Dom_A.webp"],["Dom B",1290,977,"MW4_Mumbai_Dom_B.webp"],["Dom C",701,764,"MW4_Mumbai_Dom_C.webp"],
+      ["HP 1",1250,977,"MW4_Mumbai_HP_01.webp"],["HP 2",830,548,"MW4_Mumbai_HP_02.webp"],["HP 3",1179,1191,"MW4_Mumbai_HP_03.webp"],
+      ["HP 4",1062,885,"MW4_Mumbai_HP_04.webp"],["HP 5",812,1012,"MW4_Mumbai_HP_05.webp"],
+      ["SnD A",748,596,"MW4_Mumbai_SND_A.webp"],["SnD B",1329,781,"MW4_Mumbai_SND_B.webp"]
+    ],
+    "munition": [
+      ["Team 2 Spawn",472,1332,"MW4_Munition_Spawn_2.webp"],["Team 1 Spawn",1648,1428,"MW4_Munition_Spawn_1.webp"],
+      ["Research Room",1156,1015,"MW4_Munition_Research_Room.webp"],["Water Tower",698,1264,"MW4_Munition_Water_Tower.webp"],
+      ["Convoy",789,806,"MW4_Munition_Convoy.webp"],["Garage",721,998,"MW4_Munition_Garage.webp"],
+      ["Missile Cache",992,1315,"MW4_Munition_Missile_Cache.webp"],["Mural",1558,1321,"MW4_Munition_Mural.webp"],
+      ["Dom A",1447,1327,"MW4_Munition_Dom_A.webp"],["Dom B",992,817,"MW4_Munition_Dom_B.webp"],["Dom C",636,1346,"MW4_Munition_Dom_C.webp"],
+      ["HP 1",967,758,"MW4_Munition_HP_01.webp"],["HP 2",992,1281,"MW4_Munition_HP_02.webp"],["HP 3",1524,1089,"MW4_Munition_HP_03.webp"],
+      ["HP 4",992,1013,"MW4_Munition_HP_04.webp"],["HP 5",1334,899,"MW4_Munition_HP_05.webp"],["HP 6",596,1341,"MW4_Munition_HP_06.webp"],
+      ["SnD A",1422,880,"MW4_Munition_SND_A.webp"],["SnD B",1040,1464,"MW4_Munition_SND_B.webp"]
+    ],
+    "nautical": [
+      ["Team 2 Spawn",1706,1023,"MW4_Nautical_Spawn_2.webp"],["Team 1 Spawn",233,1023,"MW4_Nautical_Spawn_1.webp"],
+      ["Front Deck",1401,1080,"MW4_Nautical_Front_Deck.webp"],["Passenger Cabin",1321,999,"MW4_Nautical_Passenger_Cabin.webp"],
+      ["Rear Deck",597,966,"MW4_Nautical_Rear_Deck.webp"],["Restaurant",847,1070,"MW4_Nautical_Restaurant.webp"],
+      ["Dom A",520,1025,"MW4_Nautical_Dom_A.webp"],["Dom B",999,945,"MW4_Nautical_Dom_B.webp"],["Dom C",1474,1025,"MW4_Nautical_Dom_C.webp"],
+      ["HP 1",1017,940,"MW4_Nautical_HP_01.webp"],["HP 2",1396,1030,"MW4_Nautical_HP_02.webp"],["HP 3",833,1025,"MW4_Nautical_HP_03.webp"],
+      ["HP 4",1196,1025,"MW4_Nautical_HP_04.webp"],["HP 5",593,1025,"MW4_Nautical_HP_05.webp"],
+      ["SnD A",1066,948,"MW4_Nautical_SND_A.webp"],["SnD B",1036,1195,"MW4_Nautical_SND_B.webp"]
+    ],
+    "sentry": [
+      ["Team 2 Spawn",1771,1192,"MW4_Sentry_Spawn_2.webp"],["Team 1 Spawn",278,1021,"MW4_Sentry_Spawn_1.webp"],
+      ["Barracks",1216,772,"MW4_Sentry_Barracks.webp"],["Control Center",1042,1030,"MW4_Sentry_Control_Center.webp"],
+      ["Driveway",572,1037,"MW4_Sentry_Driveway.webp"],["Fuel Depot",1599,1110,"MW4_Sentry_Fuel_Depot.webp"],
+      ["Generator",1348,1381,"MW4_Sentry_Generator.webp"],
+      ["Dom A",1259,718,"MW4_Sentry_Dom_A.webp"],["Dom B",1010,1125,"MW4_Sentry_Dom_B.webp"],["Dom C",784,1371,"MW4_Sentry_Dom_C.webp"],
+      ["HP 1",992,1036,"MW4_Sentry_HP_01.webp"],["HP 2",1230,703,"MW4_Sentry_HP_02.webp"],["HP 3",1040,1414,"MW4_Sentry_HP_03.webp"],
+      ["HP 4",584,1032,"MW4_Sentry_HP_04.webp"],["HP 5",1379,1080,"MW4_Sentry_HP_05.webp"],
+      ["SnD A",1225,753,"MW4_Sentry_SND_A.webp"],["SnD B",1088,1404,"MW4_Sentry_SND_B.webp"]
+    ],
+    "reactor-u92": [
+      ["Team 2 Spawn",1060,1794,"MW4_Reactor_U92_Spawn_2.webp"],["Team 1 Spawn",1080,356,"MW4_Reactor_U92_Spawn_1.webp"],
+      ["Loading Dock",1072,906,"MW4_Reactor_U92_Loading_Dock.webp"],["Reactor Hall",746,996,"MW4_Reactor_U92_Reactor_Hall.webp"],
+      ["Statue",1066,1626,"MW4_Reactor_U92_Statue.webp"],["Train Cars",1068,1302,"MW4_Reactor_U92_Train_Cars.webp"],
+      ["Train Engine",1136,630,"MW4_Reactor_U92_Train_Engine.webp"],["Transformers",1348,944,"MW4_Reactor_U92_Transformers.webp"],
+      ["Dom A",766,1334,"MW4_Reactor_U92_Dom_A.webp"],["Dom B",1102,876,"MW4_Reactor_U92_Dom_B.webp"],["Dom C",1364,524,"MW4_Reactor_U92_Dom_C.webp"],
+      ["HP 1",864,972,"MW4_Reactor_U92_HP_01.webp"],["HP 2",1308,1450,"MW4_Reactor_U92_HP_02.webp"],["HP 3",1068,880,"MW4_Reactor_U92_HP_03.webp"],
+      ["HP 4",768,1460,"MW4_Reactor_U92_HP_04.webp"],["HP 5",1356,872,"MW4_Reactor_U92_HP_05.webp"],
+      ["SnD A",750,1116,"MW4_Reactor_U92_SND_A.webp"],["SnD B",1436,1212,"MW4_Reactor_U92_SND_B.webp"]
+    ],
+    "rooftops": [
+      ["Team 2 Spawn",1863,1049,"MW4_Rooftops_Spawn_2.webp"],["Team 1 Spawn",190,957,"MW4_Rooftops_Spawn_1.webp"],
+      ["Center",1044,1032,"MW4_Rooftops_Center.webp"],["HVAC",629,1131,"MW4_Rooftops_HVAC.webp"],
+      ["Parking Lot",347,877,"MW4_Rooftops_Parking_Lot.webp"],["Patio",1020,718,"MW4_Rooftops_Patio.webp"],
+      ["Skylight",1516,1138,"MW4_Rooftops_Skylight.webp"],
+      ["Dom A",451,757,"MW4_Rooftops_Dom_A.webp"],["Dom B",1093,1164,"MW4_Rooftops_Dom_B.webp"],["Dom C",1627,861,"MW4_Rooftops_Dom_C.webp"],
+      ["HP 1",871,952,"MW4_Rooftops_HP_01.webp"],["HP 2",485,795,"MW4_Rooftops_HP_02.webp"],["HP 3",1652,827,"MW4_Rooftops_HP_03.webp"],
+      ["HP 4",1081,1141,"MW4_Rooftops_HP_04.webp"],["HP 5",939,697,"MW4_Rooftops_HP_05.webp"],["HP 6",1406,1026,"MW4_Rooftops_HP_06.webp"],
+      ["SnD A",1065,715,"MW4_Rooftops_SND_A.webp"],["SnD B",1058,1138,"MW4_Rooftops_SND_B.webp"]
+    ],
+    "silkworm": [
+      ["Team 2 Spawn",1114,1633,"MW4_Silkworm_Spawn_2.webp"],["Team 1 Spawn",632,344,"MW4_Silkworm_Spawn_1.webp"],
+      ["Apartment Alley",464,1084,"MW4_Silkworm_Apartment_Alley.webp"],["Basketball Court",904,346,"MW4_Silkworm_Basketball_Court.webp"],
+      ["Convenience Store",1416,1168,"MW4_Silkworm_Convenience_Store.webp"],["Game Room",1456,852,"MW4_Silkworm_Game_Room.webp"],
+      ["Main Street",880,1064,"MW4_Silkworm_Main_Street.webp"],
+      ["Dom A",1116,1285,"MW4_Silkworm_Dom_A.webp"],["Dom B",1070,868,"MW4_Silkworm_Dom_B.webp"],["Dom C",1126,486,"MW4_Silkworm_Dom_C.webp"],
+      ["HP 1",1072,850,"MW4_Silkworm_HP_01.webp"],["HP 2",672,980,"MW4_Silkworm_HP_02.webp"],["HP 3",1456,864,"MW4_Silkworm_HP_03.webp"],
+      ["HP 4",1102,1459,"MW4_Silkworm_HP_04.webp"],["HP 5",1072,496,"MW4_Silkworm_HP_05.webp"],["HP 6",1414,1124,"MW4_Silkworm_HP_06.webp"],
+      ["SnD A",570,988,"MW4_Silkworm_SND_A.webp"],["SnD B",1478,978,"MW4_Silkworm_SND_B.webp"]
+    ],
+    "transit-213": [
+      ["Team 2 Spawn",376,1570,"MW4_Transit_213_Spawn_2.webp"],["Team 1 Spawn",1586,400,"MW4_Transit_213_Spawn_1.webp"],
+      ["Center Lot",896,934,"MW4_Transit_213_Center_Lot.webp"],["Dumpster",440,780,"MW4_Transit_213_Dumpster.webp"],
+      ["Main Gate",510,1440,"MW4_Transit_213_Main_Gate.webp"],["Repair Shop",1482,1560,"MW4_Transit_213_Repair_Shop.webp"],
+      ["Toilets",1322,546,"MW4_Transit_213_Toilets.webp"],
+      ["Dom A",592,616,"MW4_Transit_213_Dom_A.webp"],["Dom B",926,1074,"MW4_Transit_213_Dom_B.webp"],["Dom C",1370,1446,"MW4_Transit_213_Dom_C.webp"],
+      ["HP 1",964,1120,"MW4_Transit_213_HP_01.webp"],["HP 2",1322,812,"MW4_Transit_213_HP_02.webp"],["HP 3",470,932,"MW4_Transit_213_HP_03.webp"],
+      ["HP 4",932,1622,"MW4_Transit_213_HP_04.webp"],["HP 5",900,620,"MW4_Transit_213_HP_05.webp"],
+      ["SnD A",1224,1420,"MW4_Transit_213_SND_A.webp"],["SnD B",572,888,"MW4_Transit_213_SND_B.webp"]
+    ]
+  }
+}
